@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>元カレ・元カノ 忘れるまで何日？計算機 | HEARTBREAK RECOVERY CALCULATOR</title>
+<meta name="description" content="心理学×5因子で、あなたの失恋からの回復日数を算出。SNS接触・感情処理タイプ・愛着スタイルから科学的に推定します。">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0a0a0f;
+    --bg-2: #120a1f;
+    --purple: #e879f9;
+    --rose: #f43f5e;
+    --violet: #a855f7;
+    --glow: #d946ef;
+    --amber: #f59e0b;
+    --green: #22c55e;
+    --cyan: #06b6d4;
+    --text: #f8fafc;
+    --text-dim: #a8a0c2;
+    --text-mute: #6b6088;
+    --card-bg: #0f0a1a;
+    --card-bg-2: #160e26;
+    --border: #2d1b3d;
+    --border-strong: #4a2e6a;
+  }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(168,85,247,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(244,63,94,0.10) 0%, transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    position: relative;
+  }
+
+  /* ===== PARTICLE BACKGROUND ===== */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .particle {
+    position: absolute;
+    bottom: -20px;
+    width: 4px; height: 4px;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  .particle.heart {
+    width: 8px; height: 8px;
+    background: none;
+  }
+  .particle.heart::before {
+    content: '♥';
+    color: var(--purple);
+    font-size: 8px;
+    opacity: 0.55;
+    text-shadow: 0 0 8px var(--glow);
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: 0.7; }
+    50%  { transform: translateY(-50vh) translateX(var(--drift, 0)); opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(-110vh) translateX(calc(var(--drift, 0) * 2)); opacity: 0; }
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ===== HEADER ===== */
+  header.hero { padding: 32px 4px 8px; text-align: center; }
+  .label-en {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.20em;
+    color: var(--purple);
+    display: inline-block;
+    padding: 5px 12px;
+    border: 1px solid var(--purple);
+    border-radius: 4px;
+    margin-bottom: 18px;
+    animation: labelPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes labelPulse {
+    0%, 100% { opacity: 0.6; box-shadow: 0 0 0 rgba(217,70,239,0); }
+    50%      { opacity: 1; box-shadow: 0 0 18px rgba(217,70,239,0.55); }
+  }
+
+  h1.hero-title {
+    font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1.3;
+    background: linear-gradient(135deg, #fff 0%, #fbcfe8 50%, #f9a8d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  .hero-sub {
+    color: var(--rose);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    margin-bottom: 22px;
+  }
+
+  /* ===== HEARTBEAT VISUAL ===== */
+  .heart-wrap {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin: 14px auto 18px;
+  }
+  .heart-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 8px var(--glow));
+    animation: heartbeat 1.2s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 50%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px var(--glow)); }
+    10%           { transform: scale(1.18); filter: drop-shadow(0 0 26px var(--glow)); }
+    20%           { transform: scale(1); filter: drop-shadow(0 0 10px var(--glow)); }
+    30%           { transform: scale(1.10); filter: drop-shadow(0 0 18px var(--glow)); }
+    40%           { transform: scale(1); filter: drop-shadow(0 0 8px var(--glow)); }
+  }
+  .heart-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--purple);
+    animation: pulseRing 1.2s ease-out infinite;
+    opacity: 0;
+  }
+  .heart-ring.r2 { animation-delay: 0.6s; }
+  @keyframes pulseRing {
+    0%   { transform: scale(0.6); opacity: 0; }
+    20%  { opacity: 0.8; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  .pain-text {
+    text-align: center;
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.8;
+    margin-bottom: 22px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.3s forwards;
+  }
+  .pain-text .em { color: var(--purple); font-weight: 700; }
+
+  .impact-box {
+    background: linear-gradient(135deg, rgba(232,121,249,0.12), rgba(168,85,247,0.06));
+    border: 1px solid var(--purple);
+    border-radius: 12px;
+    padding: 16px 14px;
+    margin: 18px 0 24px;
+    text-align: left;
+    box-shadow: 0 0 24px rgba(232,121,249,0.10);
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.6s forwards;
+  }
+  .impact-box .num { color: var(--purple); font-weight: 700; }
+  .impact-box p { font-size: 13.5px; color: var(--text); line-height: 1.8; }
+
+  /* ===== PROGRESS ===== */
+  .progress {
+    display: flex;
+    gap: 6px;
+    margin: 14px 0 18px;
+  }
+  .prog-seg {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .prog-seg.active {
+    background: linear-gradient(90deg, var(--rose), var(--purple), var(--violet));
+    box-shadow: 0 0 14px rgba(232,121,249,0.6);
+  }
+  .prog-seg.active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ===== STEP ===== */
+  .step {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 16px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: fadeUp 0.5s ease;
+  }
+  .step[hidden] { display: none; }
+  .step-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--purple);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .step-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+  .step-desc {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+  }
+
+  /* ===== FIELDS ===== */
+  .field { margin-bottom: 22px; }
+  .field-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .req {
+    background: var(--rose);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 700;
+  }
+  .tag-imp {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9.5px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid;
+    letter-spacing: 0.05em;
+  }
+  .tag-imp.h { color: var(--rose); border-color: var(--rose); background: rgba(244,63,94,0.08); }
+  .tag-imp.m { color: var(--amber); border-color: var(--amber); background: rgba(245,158,11,0.08); }
+
+  .factor-cat {
+    margin-bottom: 24px;
+    padding-bottom: 4px;
+  }
+  .factor-cat-head {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    background: linear-gradient(90deg, rgba(232,121,249,0.10), transparent);
+    border-left: 3px solid var(--purple);
+    border-radius: 0 6px 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== DATE INPUT ===== */
+  .date-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--card-bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    min-height: 50px;
+    color-scheme: dark;
+  }
+  .date-input:focus {
+    outline: none;
+    border-color: var(--purple);
+    box-shadow: 0 0 18px rgba(232,121,249,0.30);
+  }
+  .date-passed {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, rgba(232,121,249,0.10), rgba(168,85,247,0.04));
+    border-radius: 8px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text);
+    border: 1px solid rgba(232,121,249,0.30);
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+  .date-passed.show { display: block; }
+  .date-passed .big {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    color: var(--purple);
+    font-size: 22px;
+    margin: 0 4px;
+    text-shadow: 0 0 8px rgba(232,121,249,0.5);
+  }
+
+  /* ===== OPTIONS ===== */
+  .options { display: grid; gap: 8px; }
+  .opt {
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-family: inherit;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .opt:active { transform: scale(0.98); }
+  .opt.selected {
+    background: linear-gradient(135deg, rgba(232,121,249,0.22), rgba(168,85,247,0.10));
+    border-color: var(--purple);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(232,121,249,0.30);
+  }
+  .opt.selected::after {
+    content: '✓';
+    margin-left: auto;
+    color: var(--purple);
+    font-weight: 900;
+    font-size: 16px;
+    text-shadow: 0 0 8px var(--purple);
+  }
+
+  /* ===== 3-CHOICE GROUP (Yes/Sometimes/No) ===== */
+  .tri-q {
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 12px 10px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .tri-q.answered { border-color: rgba(232,121,249,0.35); }
+  .tri-q-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+    margin-bottom: 10px;
+  }
+  .tri-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .tri-btn {
+    padding: 9px 4px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-height: 38px;
+  }
+  .tri-btn:active { transform: scale(0.95); }
+  .tri-btn.sel.yes { background: var(--rose); border-color: var(--rose); color: #fff; box-shadow: 0 0 12px rgba(244,63,94,0.45); }
+  .tri-btn.sel.sometimes { background: var(--amber); border-color: var(--amber); color: #fff; box-shadow: 0 0 12px rgba(245,158,11,0.45); }
+  .tri-btn.sel.no { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 0 12px rgba(34,197,94,0.40); }
+
+  /* ===== BI-CHOICE (Yes/No) ===== */
+  .bi-q {
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .bi-q.answered { border-color: rgba(232,121,249,0.35); }
+  .bi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  /* ===== SLIDER ===== */
+  .slider-group {
+    margin-bottom: 26px;
+    padding: 16px 14px;
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .slider-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .slider-val-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin: 6px 0 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .slider-val-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.15s, background 0.15s;
+    background: linear-gradient(90deg, var(--green), var(--amber), var(--rose), var(--purple));
+    width: 50%;
+  }
+  .slider-val-display {
+    text-align: right;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--purple);
+    font-size: 18px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 8px rgba(232,121,249,0.4);
+  }
+  .slider {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 28px;
+    background: transparent;
+    margin-top: 4px;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(90deg, var(--green) 0%, var(--amber) 50%, var(--rose) 100%);
+    border-radius: 2px;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px;
+    background: var(--purple);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    margin-top: -10px;
+    box-shadow: 0 0 16px var(--glow), 0 0 32px rgba(232,121,249,0.4);
+    transition: transform 0.1s;
+  }
+  .slider::-webkit-slider-thumb:active { transform: scale(1.2); }
+  .slider::-moz-range-track {
+    height: 4px;
+    background: linear-gradient(90deg, var(--green), var(--amber), var(--rose));
+    border-radius: 2px;
+  }
+  .slider::-moz-range-thumb {
+    width: 24px; height: 24px;
+    background: var(--purple);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 16px var(--glow);
+  }
+  .slider-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-top: 2px;
+  }
+
+  /* ===== NAV BUTTONS ===== */
+  .nav-row { display: flex; gap: 10px; margin-top: 24px; }
+  .btn {
+    flex: 1;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all 0.18s;
+    min-height: 54px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple), var(--violet));
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(168,85,247,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    transform: translateX(-100%);
+    animation: btnShine 3s infinite;
+  }
+  @keyframes btnShine {
+    0%, 60% { transform: translateX(-100%); }
+    100%    { transform: translateX(100%); }
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  /* ===== ERROR ===== */
+  .err {
+    background: rgba(244,63,94,0.10);
+    color: var(--rose);
+    border: 1px solid var(--rose);
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 12px;
+    text-align: center;
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-8px); }
+    75%      { transform: translateX(8px); }
+  }
+
+  /* ===== RESULT SECTIONS ===== */
+  .result-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 16px;
+    margin-bottom: 14px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.6s ease forwards;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  .res-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.20em;
+    color: var(--purple);
+    font-weight: 700;
+    margin-bottom: 4px;
+    animation: labelPulse 2.5s ease-in-out infinite;
+    display: inline-block;
+  }
+  .res-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+
+  /* ===== MAIN SCORE ===== */
+  .score-hero {
+    text-align: center;
+    padding: 20px 0 10px;
+    position: relative;
+  }
+  .score-num {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 96px;
+    line-height: 1;
+    color: var(--text);
+    text-shadow:
+      0 0 24px var(--glow),
+      0 0 48px rgba(232,121,249,0.5);
+    display: inline-block;
+    letter-spacing: -0.02em;
+  }
+  .score-unit {
+    font-size: 28px;
+    color: var(--purple);
+    margin-left: 6px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .score-sub {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .score-sub b { color: var(--purple); }
+
+  /* ===== CIRCLE PROGRESS ===== */
+  .ring-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 18px auto 8px;
+  }
+  .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 14;
+  }
+  .ring-fill {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 14;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 0 8px var(--glow));
+  }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .ring-pct {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 42px;
+    color: var(--text);
+    line-height: 1;
+    text-shadow: 0 0 12px var(--glow);
+  }
+  .ring-pct .small { font-size: 16px; opacity: 0.7; }
+  .ring-status {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    padding: 0 16px;
+    line-height: 1.5;
+  }
+  .ring-status b { color: var(--purple); }
+
+  /* ===== DAY COUNTER ===== */
+  .day-counter {
+    text-align: center;
+    padding: 8px 0;
+  }
+  .day-counter-num {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 72px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--purple), var(--rose));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.02em;
+  }
+  .day-counter-label {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .day-quote {
+    margin-top: 18px;
+    padding: 14px;
+    background: linear-gradient(135deg, rgba(232,121,249,0.10), rgba(244,63,94,0.05));
+    border-left: 3px solid var(--purple);
+    border-radius: 0 10px 10px 0;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--text);
+    text-align: left;
+  }
+
+  /* ===== BLOCKER LIST ===== */
+  .blocker-list { display: flex; flex-direction: column; gap: 8px; }
+  .blocker-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--card-bg-2);
+    border-radius: 10px;
+    border-left: 3px solid var(--rose);
+    opacity: 0;
+    transform: translateX(-30px);
+    animation: slideInLeft 0.5s ease forwards;
+  }
+  .blocker-item.accel {
+    border-left-color: var(--green);
+  }
+  @keyframes slideInLeft {
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .blocker-icon {
+    flex-shrink: 0;
+    font-size: 20px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(244,63,94,0.10);
+    border-radius: 8px;
+  }
+  .blocker-item.accel .blocker-icon { background: rgba(34,197,94,0.10); }
+  .blocker-body { flex: 1; font-size: 13px; line-height: 1.5; color: var(--text); }
+  .blocker-val {
+    flex-shrink: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--rose);
+    text-shadow: 0 0 6px rgba(244,63,94,0.5);
+  }
+  .blocker-item.accel .blocker-val { color: var(--green); text-shadow: 0 0 6px rgba(34,197,94,0.5); }
+  .blocker-sum {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, rgba(244,63,94,0.10), rgba(232,121,249,0.05));
+    border: 1px solid var(--rose);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .blocker-sum .big {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    color: var(--rose);
+    font-size: 24px;
+    margin: 0 4px;
+    text-shadow: 0 0 10px rgba(244,63,94,0.6);
+  }
+
+  /* ===== TIMELINE ===== */
+  .tl-container {
+    position: relative;
+    padding: 50px 0 14px;
+    overflow: visible;
+  }
+  .tl-bar {
+    position: relative;
+    height: 56px;
+    background: var(--card-bg-2);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border);
+  }
+  .tl-phase {
+    flex: 1;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    line-height: 1.2;
+    padding: 2px;
+    border-right: 1px solid rgba(0,0,0,0.3);
+    transition: all 0.4s;
+  }
+  .tl-phase:last-child { border-right: none; }
+  .tl-phase.p1 { background: linear-gradient(135deg, #be123c, #9f1239); }
+  .tl-phase.p2 { background: linear-gradient(135deg, #c026d3, #a21caf); }
+  .tl-phase.p3 { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+  .tl-phase.p4 { background: linear-gradient(135deg, #d97706, #b45309); }
+  .tl-phase.p5 { background: linear-gradient(135deg, #16a34a, #15803d); }
+  .tl-phase.current {
+    transform: scaleY(1.08);
+    box-shadow: inset 0 0 24px rgba(255,255,255,0.25);
+  }
+  .tl-marker {
+    position: absolute;
+    top: -8px;
+    transform: translateX(-50%);
+    z-index: 5;
+    text-align: center;
+    width: 56px;
+    left: 0;
+    transition: left 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: markerBob 2s ease-in-out infinite;
+    animation-delay: 2s;
+  }
+  @keyframes markerBob {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -4px; }
+  }
+  .tl-marker-arrow {
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 12px solid var(--purple);
+    margin: 0 auto;
+    filter: drop-shadow(0 0 6px var(--glow));
+  }
+  .tl-marker-label {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    color: var(--purple);
+    background: var(--bg);
+    padding: 3px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--purple);
+    box-shadow: 0 0 12px rgba(232,121,249,0.4);
+    margin-top: -56px;
+    display: inline-block;
+  }
+  .tl-detail {
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--card-bg-2);
+    border-radius: 10px;
+    border-left: 3px solid var(--purple);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .tl-detail .ph {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--purple);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .tl-detail .ph-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .tl-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .tl-legend-item { display: flex; align-items: center; gap: 6px; }
+  .tl-legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ===== ADVICE ===== */
+  .advice-list { display: flex; flex-direction: column; gap: 10px; }
+  .advice-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 12px;
+    background: var(--card-bg-2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--purple);
+    transition: transform 0.2s;
+  }
+  .advice-item:hover { transform: translateX(3px); }
+  .advice-num {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--violet));
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(232,121,249,0.4);
+  }
+  .advice-text { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .advice-headline {
+    padding: 10px 14px;
+    background: linear-gradient(90deg, rgba(232,121,249,0.10), transparent);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--purple);
+  }
+
+  /* ===== EXPERT BANNER ===== */
+  .expert-banner {
+    background: linear-gradient(135deg, rgba(244,63,94,0.14), rgba(232,121,249,0.06));
+    border: 1px solid var(--rose);
+    padding: 14px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    box-shadow: 0 0 18px rgba(244,63,94,0.15);
+  }
+  .expert-banner b { color: var(--rose); }
+  .expert-banner.strong {
+    animation: warnGlow 2.5s ease-in-out infinite;
+  }
+  @keyframes warnGlow {
+    0%, 100% { box-shadow: 0 0 18px rgba(244,63,94,0.15); }
+    50%      { box-shadow: 0 0 32px rgba(244,63,94,0.45); }
+  }
+
+  /* ===== DISCLAIMER ===== */
+  .disclaimer {
+    background: linear-gradient(135deg, rgba(232,121,249,0.08), rgba(168,85,247,0.04));
+    border: 1px solid var(--purple);
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .disclaimer b { color: var(--purple); }
+
+  /* ===== SERIES ===== */
+  .series-intro {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    line-height: 1.7;
+  }
+  .series-list { display: flex; flex-direction: column; gap: 8px; }
+  .series-item {
+    padding: 12px 14px;
+    background: var(--card-bg-2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+    display: block;
+    text-decoration: none;
+    transition: all 0.18s;
+  }
+  .series-item:hover {
+    border-color: var(--purple);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(232,121,249,0.15);
+  }
+  .series-item .price {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 6px;
+    font-family: 'Orbitron', sans-serif;
+  }
+  .price-paid { background: linear-gradient(135deg, var(--purple), var(--violet)); color: #fff; }
+  .price-free { background: var(--green); color: #fff; }
+  .series-item small {
+    display: block;
+    color: var(--text-dim);
+    font-size: 11.5px;
+    margin-top: 3px;
+  }
+  .series-upsell {
+    margin-top: 12px;
+    padding: 12px;
+    background: linear-gradient(135deg, rgba(232,121,249,0.10), rgba(168,85,247,0.04));
+    border: 1px dashed var(--purple);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ===== RESTART ===== */
+  .restart-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    min-height: 48px;
+    transition: all 0.2s;
+  }
+  .restart-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    margin-top: 30px;
+    padding: 24px 12px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+  footer .brand {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--purple);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+    text-shadow: 0 0 8px rgba(232,121,249,0.3);
+  }
+  footer .sub { color: var(--text-mute); font-size: 11px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 360px) {
+    .score-num { font-size: 80px; }
+    .day-counter-num { font-size: 60px; }
+    h1.hero-title { font-size: 24px; }
+    .ring-wrap { width: 180px; height: 180px; }
+    .ring-pct { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PARTICLE BG ============ -->
+<div class="particles" id="particles"></div>
+
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="hero">
+    <div class="label-en">HEARTBREAK RECOVERY CALCULATOR</div>
+    <h1 class="hero-title">元カレ・元カノ<br>忘れるまで何日？</h1>
+    <div class="hero-sub">計算機</div>
+
+    <div class="heart-wrap">
+      <div class="heart-ring"></div>
+      <div class="heart-ring r2"></div>
+      <svg class="heart-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f43f5e"/>
+            <stop offset="50%" stop-color="#e879f9"/>
+            <stop offset="100%" stop-color="#a855f7"/>
+          </linearGradient>
+        </defs>
+        <path d="M50,88 C20,68 8,48 8,30 C8,18 18,8 30,8 C40,8 47,14 50,22 C53,14 60,8 70,8 C82,8 92,18 92,30 C92,48 80,68 50,88 Z"
+              fill="url(#hg)"/>
+      </svg>
+    </div>
+
+    <div class="pain-text">
+      <span class="em">別れても、まだ痛い。</span>その痛みは何日で消えるのか。<br>
+      心理学×5因子で、あなたの回復日数を算出します。
+    </div>
+
+    <div class="impact-box">
+      <p>平均的な失恋の回復期間は、交際期間の<span class="num">2〜4倍</span>。<br>
+      でも、<b>5つの因子</b>次第で大きく変わる。</p>
+    </div>
+  </header>
+
+  <!-- ============ PROGRESS ============ -->
+  <div class="progress" id="progress">
+    <div class="prog-seg active"></div>
+    <div class="prog-seg"></div>
+    <div class="prog-seg"></div>
+  </div>
+
+  <!-- ============ STEP 1 ============ -->
+  <section class="step" id="step-1">
+    <div class="step-label">STEP 01 ・ BASIC INFO</div>
+    <div class="step-title">別れた状況を入力してください</div>
+    <div class="step-desc">3つの基本情報から、ベース日数を算出します。</div>
+
+    <div class="field">
+      <div class="field-label">いつ別れましたか？ <span class="req">必須</span></div>
+      <input type="date" class="date-input" id="dateInput" max="">
+      <div class="date-passed" id="datePassed"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">交際期間 <span class="req">必須</span></div>
+      <div class="options" id="optDuration"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">別れた理由の種類 <span class="req">必須</span></div>
+      <div class="options" id="optReason"></div>
+    </div>
+
+    <div id="err-1"></div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="nextStep(1)">次へ進む →</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 ============ -->
+  <section class="step" id="step-2" hidden>
+    <div class="step-label">STEP 02 ・ 5-FACTOR ANALYSIS</div>
+    <div class="step-title">現在のあなたの状態を教えてください</div>
+    <div class="step-desc">5つの因子が、回復スピードを決める。</div>
+
+    <div class="factor-cat">
+      <div class="factor-cat-head">📱 因子A：SNS・デジタル接触 <span class="tag-imp h">HIGH</span></div>
+      <div id="tri-a"></div>
+    </div>
+
+    <div class="factor-cat">
+      <div class="factor-cat-head">💭 因子B：感情処理タイプ <span class="tag-imp h">HIGH</span></div>
+      <div class="options" id="opt-b"></div>
+    </div>
+
+    <div class="factor-cat">
+      <div class="factor-cat-head">📍 因子C：日常の重なり度 <span class="tag-imp m">MEDIUM</span></div>
+      <div id="bi-c"></div>
+    </div>
+
+    <div class="factor-cat">
+      <div class="factor-cat-head">🧬 因子D：愛着スタイル簡易判定 <span class="tag-imp h">HIGH</span></div>
+      <div class="options" id="opt-d"></div>
+    </div>
+
+    <div class="factor-cat">
+      <div class="factor-cat-head">🌱 因子E：現在の回復行動 <span class="tag-imp m">MEDIUM</span></div>
+      <div id="bi-e"></div>
+    </div>
+
+    <div id="err-2"></div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="prevStep(2)">← 戻る</button>
+      <button class="btn btn-primary" onclick="nextStep(2)">次へ進む →</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 ============ -->
+  <section class="step" id="step-3" hidden>
+    <div class="step-label">STEP 03 ・ CURRENT STATUS</div>
+    <div class="step-title">今の自分の状態を正直に教えてください</div>
+    <div class="step-desc">スライダーを動かして、心の状態を数値化してください。</div>
+
+    <div class="slider-group">
+      <div class="slider-label">💜 今でも好きな気持ちが残っていますか？</div>
+      <div class="slider-val-display" id="vdisp-1">50</div>
+      <div class="slider-val-bar"><div class="slider-val-bar-fill" id="vbar-1"></div></div>
+      <input type="range" class="slider" id="slider-1" min="0" max="100" value="50">
+      <div class="slider-ends"><span>まったくない</span><span>全部残っている</span></div>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">🔄 復縁したいと思いますか？</div>
+      <div class="slider-val-display" id="vdisp-2">50</div>
+      <div class="slider-val-bar"><div class="slider-val-bar-fill" id="vbar-2"></div></div>
+      <input type="range" class="slider" id="slider-2" min="0" max="100" value="50">
+      <div class="slider-ends"><span>ない</span><span>ずっと考えている</span></div>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">😔 今の自分のしんどさを数値で</div>
+      <div class="slider-val-display" id="vdisp-3">50</div>
+      <div class="slider-val-bar"><div class="slider-val-bar-fill" id="vbar-3"></div></div>
+      <input type="range" class="slider" id="slider-3" min="0" max="100" value="50">
+      <div class="slider-ends"><span>元気です</span><span>まだ毎日つらい</span></div>
+    </div>
+
+    <div id="err-3"></div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="prevStep(3)">← 戻る</button>
+      <button class="btn btn-primary" onclick="calcAndShow()">結果を見る →</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <div id="result" hidden></div>
+
+  <footer>
+    <div class="brand">Takuma | 人生を数値化するメディア</div>
+    <div class="sub">© HEARTBREAK RECOVERY CALCULATOR</div>
+  </footer>
+</div>
+
+<!-- ============ SVG DEFS ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"  stop-color="#f43f5e"/>
+      <stop offset="50%" stop-color="#e879f9"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<script>
+/* ============================================================
+   PARTICLE GENERATION
+============================================================ */
+(function makeParticles() {
+  const root = document.getElementById('particles');
+  const n = 24;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div');
+    const isHeart = i % 6 === 0;
+    p.className = 'particle' + (isHeart ? ' heart' : '');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.setProperty('--drift', (Math.random() * 40 - 20) + 'px');
+    p.style.animationDuration = (16 + Math.random() * 14) + 's';
+    p.style.animationDelay = -(Math.random() * 24) + 's';
+    root.appendChild(p);
+  }
+})();
+
+/* ============================================================
+   STATE
+============================================================ */
+const state = {
+  step: 1,
+  date: null,
+  duration: null,
+  reason: null,
+  factorA: [null, null, null, null, null],
+  factorB: null,
+  factorC: [null, null, null, null, null],
+  factorD: null,
+  factorE: [null, null, null, null],
+  s1: 50, s2: 50, s3: 50,
+};
+
+/* ============================================================
+   MASTER DATA
+============================================================ */
+const DURATIONS = [
+  { id: 'd1', label: '〜1ヶ月', base: 30 },
+  { id: 'd2', label: '1〜3ヶ月', base: 60 },
+  { id: 'd3', label: '3〜6ヶ月', base: 100 },
+  { id: 'd4', label: '6ヶ月〜1年', base: 150 },
+  { id: 'd5', label: '1〜2年', base: 210 },
+  { id: 'd6', label: '2〜3年', base: 290 },
+  { id: 'd7', label: '3年以上', base: 400 },
+];
+const REASONS = [
+  { id: 'self',   label: '💔 自分から振った',                            mult: 0.7 },
+  { id: 'dumped', label: '😢 相手から振られた',                          mult: 1.2 },
+  { id: 'mutual', label: '🤝 話し合いの末、お互いの合意',                mult: 0.85 },
+  { id: 'fade',   label: '💬 自然消滅・フェードアウト',                  mult: 0.95 },
+  { id: 'fight',  label: '💥 喧嘩・裏切りがあった（浮気・嘘など）',      mult: 1.4 },
+  { id: 'env',    label: '🌍 環境の変化（遠距離・転勤など）',            mult: 0.9 },
+];
+const FACTOR_A = [
+  '相手のSNS（Instagram / X / TikTok）をまだ見ている',
+  '相手をブロック・フォロー解除せずにいる',
+  '過去のLINEやメッセージを読み返すことがある',
+  '相手の投稿に「いいね」がつくたびに気になる',
+  '共通の友人経由で相手の近況を知ろうとする',
+];
+const FACTOR_B_OPTS = [
+  { id: 'cry',        label: '😭 一人で泣いて消化するタイプ',                       mod: 5,   tag: '内向消化型' },
+  { id: 'talk',       label: '🗣️ 友人に話しまくって消化するタイプ',                 mod: -15, tag: '外在化型' },
+  { id: 'action',     label: '🏃 行動・運動・仕事に没頭して忘れるタイプ',           mod: -8,  tag: '行動転換型' },
+  { id: 'rumination', label: '🔄 考え続けてぐるぐるするタイプ（反芻思考）',         mod: 25,  tag: '反芻型' },
+  { id: 'suppress',   label: '😶 感情を表に出さず、じっと抱え込むタイプ',           mod: 15,  tag: '抑圧型' },
+];
+const FACTOR_C = [
+  '職場・学校・バイト先が同じ（または近い）',
+  '共通の友人グループがある（会うと話題に出る）',
+  '相手とよく行っていた場所（カフェ・駅など）が日常動線にある',
+  '相手からもらったものを今も使っている・飾っている',
+  '記念日や季節イベントが思い出と紐づいている',
+];
+const FACTOR_D_OPTS = [
+  { id: 'secure',   label: '🔒 安定型：別れは辛いが、時間が経てば自然に前向きになれる方', mult: 0.80 },
+  { id: 'anxious',  label: '😰 不安型：捨てられる恐怖が強く、何度も確認したくなる方',     mult: 1.35 },
+  { id: 'avoidant', label: '🚪 回避型：感情を表に出さず、頭では終わったのに体が動かない方', mult: 1.15 },
+  { id: 'fearful',  label: '🌀 混乱型：感情が激しく揺れ動き、愛憎が入り混じる方',         mult: 1.50 },
+];
+const FACTOR_E = [
+  '別れてから誰かに気持ちを話せた',
+  '新しい趣味や行動を始めた',
+  '「次に進もう」と決意した瞬間があった',
+  '睡眠・食事が乱れていない（またはだいぶ回復してきた）',
+];
+
+/* ============================================================
+   RENDER STEP 1
+============================================================ */
+(function initStep1() {
+  document.getElementById('optDuration').innerHTML = DURATIONS.map(d =>
+    `<button class="opt" data-id="${d.id}" onclick="pickDuration('${d.id}')">${escapeHtml(d.label)}</button>`
+  ).join('');
+  document.getElementById('optReason').innerHTML = REASONS.map(r =>
+    `<button class="opt" data-id="${r.id}" onclick="pickReason('${r.id}')">${escapeHtml(r.label)}</button>`
+  ).join('');
+  // set date max to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('dateInput').setAttribute('max', today);
+  document.getElementById('dateInput').addEventListener('change', onDateChange);
+})();
+function pickDuration(id) {
+  state.duration = id;
+  document.querySelectorAll('#optDuration .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+function pickReason(id) {
+  state.reason = id;
+  document.querySelectorAll('#optReason .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+function onDateChange(e) {
+  const v = e.target.value;
+  state.date = v;
+  if (!v) {
+    document.getElementById('datePassed').classList.remove('show');
+    return;
+  }
+  const days = daysSince(v);
+  const dp = document.getElementById('datePassed');
+  if (days < 0) {
+    dp.innerHTML = '⚠️ 未来の日付は選択できません';
+    dp.classList.add('show');
+    state.date = null;
+    return;
+  }
+  let msg;
+  if (days === 0) msg = `<span class="big">今日</span> 別れたばかりです`;
+  else            msg = `別れてから <span class="big">${days}</span> 日が経過しています`;
+  dp.innerHTML = msg;
+  dp.classList.add('show');
+}
+
+/* ============================================================
+   RENDER STEP 2
+============================================================ */
+(function initStep2() {
+  // Factor A: tri-choice (yes/sometimes/no)
+  document.getElementById('tri-a').innerHTML = FACTOR_A.map((q, i) => `
+    <div class="tri-q" data-i="${i}">
+      <div class="tri-q-text">${escapeHtml(q)}</div>
+      <div class="tri-row">
+        <button class="tri-btn yes" onclick="pickTriA(${i},'yes')">はい</button>
+        <button class="tri-btn sometimes" onclick="pickTriA(${i},'sometimes')">時々</button>
+        <button class="tri-btn no" onclick="pickTriA(${i},'no')">いいえ</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Factor B: single select
+  document.getElementById('opt-b').innerHTML = FACTOR_B_OPTS.map(o =>
+    `<button class="opt" data-id="${o.id}" onclick="pickB('${o.id}')">${escapeHtml(o.label)}</button>`
+  ).join('');
+
+  // Factor C: bi-choice
+  document.getElementById('bi-c').innerHTML = FACTOR_C.map((q, i) => `
+    <div class="bi-q" data-i="${i}">
+      <div class="tri-q-text">${escapeHtml(q)}</div>
+      <div class="bi-row">
+        <button class="tri-btn yes" onclick="pickBiC(${i},'yes')">はい</button>
+        <button class="tri-btn no" onclick="pickBiC(${i},'no')">いいえ</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Factor D: single select
+  document.getElementById('opt-d').innerHTML = FACTOR_D_OPTS.map(o =>
+    `<button class="opt" data-id="${o.id}" onclick="pickD('${o.id}')">${escapeHtml(o.label)}</button>`
+  ).join('');
+
+  // Factor E: bi-choice
+  document.getElementById('bi-e').innerHTML = FACTOR_E.map((q, i) => `
+    <div class="bi-q" data-i="${i}">
+      <div class="tri-q-text">${escapeHtml(q)}</div>
+      <div class="bi-row">
+        <button class="tri-btn yes" onclick="pickBiE(${i},'yes')">はい</button>
+        <button class="tri-btn no" onclick="pickBiE(${i},'no')">いいえ</button>
+      </div>
+    </div>
+  `).join('');
+})();
+function pickTriA(i, val) {
+  state.factorA[i] = val;
+  const row = document.querySelector(`#tri-a .tri-q[data-i="${i}"]`);
+  row.classList.add('answered');
+  row.querySelectorAll('.tri-btn').forEach(b => {
+    b.classList.remove('sel');
+    if (b.classList.contains(val)) b.classList.add('sel');
+  });
+}
+function pickBiC(i, val) {
+  state.factorC[i] = val;
+  const row = document.querySelector(`#bi-c .bi-q[data-i="${i}"]`);
+  row.classList.add('answered');
+  row.querySelectorAll('.tri-btn').forEach(b => {
+    b.classList.remove('sel');
+    if (b.classList.contains(val)) b.classList.add('sel');
+  });
+}
+function pickBiE(i, val) {
+  state.factorE[i] = val;
+  const row = document.querySelector(`#bi-e .bi-q[data-i="${i}"]`);
+  row.classList.add('answered');
+  row.querySelectorAll('.tri-btn').forEach(b => {
+    b.classList.remove('sel');
+    if (b.classList.contains(val)) b.classList.add('sel');
+  });
+}
+function pickB(id) {
+  state.factorB = id;
+  document.querySelectorAll('#opt-b .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+function pickD(id) {
+  state.factorD = id;
+  document.querySelectorAll('#opt-d .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+
+/* ============================================================
+   RENDER STEP 3 (sliders)
+============================================================ */
+(function initStep3() {
+  [1, 2, 3].forEach(n => {
+    const sl = document.getElementById('slider-' + n);
+    const dp = document.getElementById('vdisp-' + n);
+    const bar = document.getElementById('vbar-' + n);
+    sl.addEventListener('input', e => {
+      const v = parseInt(e.target.value);
+      state['s' + n] = v;
+      dp.textContent = v;
+      bar.style.width = v + '%';
+      // Hue shift
+      const hue = 280 - (v * 1.5); // 280=purple, less=more rose/red
+      dp.style.color = `hsl(${Math.max(330, hue)}, 85%, 65%)`;
+    });
+    // init
+    bar.style.width = '50%';
+  });
+})();
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+function nextStep(cur) {
+  const errEl = document.getElementById('err-' + cur);
+  errEl.innerHTML = '';
+  if (cur === 1) {
+    if (!state.date || !state.duration || !state.reason) {
+      errEl.innerHTML = '<div class="err">⚠️ 全ての必須項目を入力してください</div>';
+      return;
+    }
+  }
+  if (cur === 2) {
+    const aDone = state.factorA.every(v => v !== null);
+    const cDone = state.factorC.every(v => v !== null);
+    const eDone = state.factorE.every(v => v !== null);
+    if (!aDone || !state.factorB || !cDone || !state.factorD || !eDone) {
+      errEl.innerHTML = '<div class="err">⚠️ すべての因子に回答してください</div>';
+      return;
+    }
+  }
+  switchStep(cur + 1);
+}
+function prevStep(cur) { switchStep(cur - 1); }
+function switchStep(target) {
+  state.step = target;
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('step-' + i).hidden = (i !== target);
+  }
+  document.getElementById('result').hidden = (target !== 4);
+  document.querySelectorAll('#progress .prog-seg').forEach((s, i) =>
+    s.classList.toggle('active', i < target)
+  );
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   SCORE CALCULATION (NON-PUBLIC LOGIC)
+============================================================ */
+function calculate() {
+  // Base days
+  const dur = DURATIONS.find(d => d.id === state.duration);
+  const reason = REASONS.find(r => r.id === state.reason);
+  let days = dur.base * reason.mult;
+  const baseDays = days; // for delay diff calc
+
+  // Factor A: SNS
+  let snsAdd = 0;
+  state.factorA.forEach(v => {
+    if (v === 'yes') snsAdd += 8;
+    else if (v === 'sometimes') snsAdd += 4;
+  });
+  snsAdd = Math.min(snsAdd, 60);
+  days += snsAdd;
+
+  // Factor B: emotional
+  const bOpt = FACTOR_B_OPTS.find(o => o.id === state.factorB);
+  days += bOpt.mod;
+
+  // Factor C: overlap
+  const cYes = state.factorC.filter(v => v === 'yes').length;
+  const cAdd = Math.min(cYes * 10, 50);
+  days += cAdd;
+
+  // Factor D: attachment
+  const dOpt = FACTOR_D_OPTS.find(o => o.id === state.factorD);
+  days *= dOpt.mult;
+
+  // Factor E: recovery actions
+  const eYes = state.factorE.filter(v => v === 'yes').length;
+  const eSub = Math.min(eYes * 8, 32);
+  days -= eSub;
+
+  // Step 3 sliders
+  const s1Add = state.s1 / 100 * 30;
+  const s2Add = state.s2 / 100 * 20;
+  const s3Add = state.s3 / 100 * 15;
+  days += s1Add + s2Add + s3Add;
+
+  // Clamp
+  const totalDays = Math.max(14, Math.min(730, Math.round(days)));
+  const delayDays = Math.round(totalDays - baseDays);
+
+  return {
+    totalDays,
+    baseDays: Math.round(baseDays),
+    delayDays: Math.max(0, delayDays),
+    snsAdd, cAdd, eSub, s1Add: Math.round(s1Add), s2Add: Math.round(s2Add), s3Add: Math.round(s3Add),
+    bOpt, dOpt,
+  };
+}
+
+/* ============================================================
+   RENDER RESULT
+============================================================ */
+function calcAndShow() {
+  const errEl = document.getElementById('err-3');
+  errEl.innerHTML = '';
+
+  const r = calculate();
+  const daysPassed = daysSince(state.date);
+  const pctRecovered = Math.min(100, Math.round((daysPassed / r.totalDays) * 100));
+  const overRecovered = daysPassed > r.totalDays;
+
+  // Status text per pct
+  let pctStatus;
+  if (pctRecovered <= 33) pctStatus = { text: 'まだ序盤です', color: 'var(--rose)' };
+  else if (pctRecovered <= 66) pctStatus = { text: '折り返しを越えました', color: 'var(--amber)' };
+  else if (pctRecovered <= 99) pctStatus = { text: 'もうすぐ完全回復です', color: 'var(--green)' };
+  else pctStatus = { text: 'あなたはもう回復しているはずです', color: 'var(--cyan)' };
+
+  // Day quote per daysPassed
+  let dayQuote;
+  if (daysPassed <= 30) dayQuote = 'まだ始まったばかり。焦らなくていい。';
+  else if (daysPassed <= 90) dayQuote = '一番つらい時期を、あなたは越えようとしている。';
+  else if (daysPassed <= 180) dayQuote = '半分は通り抜けた。あとは時間が仕事をする。';
+  else if (daysPassed <= 365) dayQuote = 'もうすぐ季節が一周する。そのとき、何かが変わる。';
+  else dayQuote = '1年を越えた。それでも思うなら、それはもう記憶ではなく、あなたの一部だ。';
+
+  // Build blocker list
+  const blockers = [];
+  // SNS detailed
+  const snsYesCount = state.factorA.filter(v => v === 'yes').length;
+  const snsSomeCount = state.factorA.filter(v => v === 'sometimes').length;
+  if (snsYesCount > 0) {
+    blockers.push({ accel: false, icon: '📱', text: `SNS閲覧（${snsYesCount}項目「はい」）`, val: `+${snsYesCount * 8}日` });
+  }
+  if (snsSomeCount > 0) {
+    blockers.push({ accel: false, icon: '💬', text: `SNS閲覧（${snsSomeCount}項目「時々」）`, val: `+${snsSomeCount * 4}日` });
+  }
+  // Factor B
+  if (r.bOpt.mod > 0) {
+    blockers.push({ accel: false, icon: '🔄', text: `${r.bOpt.tag}（感情処理タイプ）`, val: `+${r.bOpt.mod}日` });
+  } else if (r.bOpt.mod < 0) {
+    blockers.push({ accel: true, icon: '✨', text: `${r.bOpt.tag}（感情処理タイプ）`, val: `${r.bOpt.mod}日` });
+  }
+  // Factor C
+  const cYesCount = state.factorC.filter(v => v === 'yes').length;
+  if (cYesCount > 0) {
+    blockers.push({ accel: false, icon: '📍', text: `日常動線の重なり（${cYesCount}項目）`, val: `+${Math.min(cYesCount * 10, 50)}日` });
+  }
+  // Factor D
+  if (r.dOpt.mult > 1) {
+    const pct = Math.round((r.dOpt.mult - 1) * 100);
+    blockers.push({ accel: false, icon: '🧬', text: `愛着スタイル：${r.dOpt.label.split('：')[0]}`, val: `×${r.dOpt.mult}` });
+  } else if (r.dOpt.mult < 1) {
+    blockers.push({ accel: true, icon: '🔒', text: `愛着スタイル：${r.dOpt.label.split('：')[0]}`, val: `×${r.dOpt.mult}` });
+  }
+  // Factor E
+  const eYesCount = state.factorE.filter(v => v === 'yes').length;
+  if (eYesCount > 0) {
+    blockers.push({ accel: true, icon: '🌱', text: `回復行動（${eYesCount}項目）`, val: `-${Math.min(eYesCount * 8, 32)}日` });
+  }
+  // Sliders
+  if (r.s1Add > 0) blockers.push({ accel: false, icon: '💜', text: `残っている気持ち（スライダー）`, val: `+${r.s1Add}日` });
+  if (r.s2Add > 0) blockers.push({ accel: false, icon: '🔁', text: `復縁希望（スライダー）`, val: `+${r.s2Add}日` });
+  if (r.s3Add > 0) blockers.push({ accel: false, icon: '😔', text: `今のしんどさ（スライダー）`, val: `+${r.s3Add}日` });
+
+  // Sort: blockers first, then accelerators
+  blockers.sort((a, b) => (a.accel === b.accel) ? 0 : (a.accel ? 1 : -1));
+
+  const totalBlockDays = r.delayDays;
+
+  // Timeline phase
+  const phases = [
+    { id: 'p1', name: 'ショック期', range: [0, 15], detail: '感情が不安定。泣いていい。焦らなくていい。脳内ホルモンが激変している時期で、判断力が落ちる。重大な決断はしないこと。' },
+    { id: 'p2', name: '思い出し期', range: [15, 35], detail: 'ふとした瞬間に思い出す。一番つらい山場。「もしあのとき」「やり直せるなら」という思考が反芻しがち。SNS断ちが最も効く時期。' },
+    { id: 'p3', name: '整理期', range: [35, 60], detail: '怒り・後悔・感謝が入り混じる。感情を言語化する時期。紙に書く、信頼できる人に話す、カウンセラーに相談するのが効果的。' },
+    { id: 'p4', name: '適応期', range: [60, 85], detail: '新しいことに目が向き始める。興味の矢先が変わる。出会いに対しての心の準備が少しずつできてくる。' },
+    { id: 'p5', name: '完全回復期', range: [85, 100], detail: 'あの人を、ひとつの経験として捉えられるようになる。「あの恋があってよかった」と心から思える日が来る。' },
+  ];
+  const currentPhase = phases.find(p => pctRecovered >= p.range[0] && pctRecovered <= p.range[1]) || phases[phases.length - 1];
+
+  // Advice
+  const adviceMap = {
+    secure: {
+      head: '🔒 安定型のあなたへ',
+      list: [
+        '今の気持ちを紙に書き出す（感情の言語化）',
+        '少しだけ新しい場所に行ってみる',
+        '回復は線形じゃない。揺れながら進んでいる。',
+      ],
+    },
+    anxious: {
+      head: '😰 不安型のあなたへ',
+      list: [
+        'SNSのフォロー解除・ミュートを今日中にする（最重要）',
+        '連絡したくなったら、代わりに友人にLINEする',
+        '「相手の近況を知る」行動を1つずつ断ち切る',
+      ],
+    },
+    avoidant: {
+      head: '🚪 回避型のあなたへ',
+      list: [
+        '感情を「見なかったこと」にしない。1日5分だけ感じる時間を作る',
+        '誰かに話すことへの抵抗を手放してみる（話すだけで変わる）',
+        '回復を急ぐより、感情と向き合うペースを作ること',
+      ],
+    },
+    fearful: {
+      head: '🌀 混乱型のあなたへ',
+      list: [
+        '感情の波が激しいのは正常。自分を責めなくていい',
+        'カウンセラー・信頼できる友人への相談を真剣に検討する',
+        '今日1日だけを生きる。長期のことは後で考える',
+      ],
+    },
+  };
+  const advice = adviceMap[state.factorD];
+
+  // Expert banner
+  const expertNeeded = state.factorD === 'fearful' || state.s3 >= 70;
+  const expertStrong = state.factorD === 'fearful' && state.s3 >= 70;
+  const expertHTML = expertNeeded ? `
+    <div class="expert-banner ${expertStrong ? 'strong' : ''}">
+      <b>💜 専門家への相談を強くおすすめします</b><br>
+      ${expertStrong ? '感情の波が激しく、しんどさも高い状態です。' : '今の状態は、ひとりで抱え込まないほうが回復が早まります。'}臨床心理士・公認心理師・精神保健福祉士など、国家資格保有の専門家に相談することは「弱さ」ではなく「賢い選択」です。
+    </div>
+  ` : '';
+
+  // Build the HTML
+  const ringCirc = 2 * Math.PI * 85; // r=85
+  const ringOffset = ringCirc * (1 - Math.min(1, pctRecovered / 100));
+
+  const html = `
+    <section class="result-section" style="animation-delay:0s">
+      <div class="res-label">HEARTBREAK RECOVERY</div>
+      <div class="res-title">忘れるまでの推定日数</div>
+      <div class="score-hero">
+        <span class="score-num" id="scoreNum">0</span><span class="score-unit">日</span>
+        <div class="score-sub">あなたの推定回復日数は <b>${r.totalDays}日</b>（約${Math.round(r.totalDays/30*10)/10}ヶ月）</div>
+      </div>
+
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 200 200">
+          <circle class="ring-track" cx="100" cy="100" r="85"/>
+          <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="85"
+                  stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringCirc}"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct" id="ringPct">0<span class="small">%</span></div>
+          <div class="ring-status">今日は回復の<br><b style="color:${pctStatus.color}">${escapeHtml(pctStatus.text)}</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.2s">
+      <div class="res-label">DAY COUNTER</div>
+      <div class="res-title">別れてから今日で</div>
+      <div class="day-counter">
+        <div class="day-counter-num" id="dayNum">0</div>
+        <div class="day-counter-label">日目</div>
+      </div>
+      <div class="day-quote">${escapeHtml(dayQuote)}</div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.4s">
+      <div class="res-label">RECOVERY BLOCKER ANALYSIS</div>
+      <div class="res-title">あなたの回復を遅らせているもの</div>
+      <div class="blocker-list">
+        ${blockers.map((b, i) => `
+          <div class="blocker-item ${b.accel ? 'accel' : ''}" style="animation-delay:${0.5 + i * 0.1}s">
+            <div class="blocker-icon">${b.icon}</div>
+            <div class="blocker-body">${escapeHtml(b.text)}</div>
+            <div class="blocker-val">${escapeHtml(b.val)}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="blocker-sum">
+        ${totalBlockDays > 0
+          ? `これらの要因が、あなたの回復を合計 <span class="big">${totalBlockDays}</span> 日遅らせています`
+          : `素晴らしい。回復を遅らせる要因はほぼ見当たりません`}
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.6s">
+      <div class="res-label">RECOVERY TIMELINE</div>
+      <div class="res-title">あなたの回復ロードマップ</div>
+      <div class="tl-container">
+        <div class="tl-marker" id="tlMarker">
+          <div class="tl-marker-label">▼ TODAY</div>
+          <div class="tl-marker-arrow"></div>
+        </div>
+        <div class="tl-bar" id="tlBar">
+          <div class="tl-phase p1 ${currentPhase.id === 'p1' ? 'current' : ''}">ショック</div>
+          <div class="tl-phase p2 ${currentPhase.id === 'p2' ? 'current' : ''}">思い出し</div>
+          <div class="tl-phase p3 ${currentPhase.id === 'p3' ? 'current' : ''}">整理</div>
+          <div class="tl-phase p4 ${currentPhase.id === 'p4' ? 'current' : ''}">適応</div>
+          <div class="tl-phase p5 ${currentPhase.id === 'p5' ? 'current' : ''}">回復</div>
+        </div>
+      </div>
+      <div class="tl-detail">
+        <div class="ph">CURRENT PHASE</div>
+        <div class="ph-name">${escapeHtml(currentPhase.name)}</div>
+        <div>${escapeHtml(currentPhase.detail)}</div>
+      </div>
+      <div class="tl-legend">
+        <div class="tl-legend-item"><span class="tl-legend-dot" style="background:#be123c"></span>ショック期</div>
+        <div class="tl-legend-item"><span class="tl-legend-dot" style="background:#c026d3"></span>思い出し期</div>
+        <div class="tl-legend-item"><span class="tl-legend-dot" style="background:#a855f7"></span>整理期</div>
+        <div class="tl-legend-item"><span class="tl-legend-dot" style="background:#d97706"></span>適応期</div>
+        <div class="tl-legend-item"><span class="tl-legend-dot" style="background:#16a34a"></span>完全回復期</div>
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.8s">
+      <div class="res-label">RECOVERY ADVICE</div>
+      <div class="res-title">あなたのタイプに合わせた回復アクション</div>
+      <div class="advice-headline">${escapeHtml(advice.head)}</div>
+      <div class="advice-list">
+        ${advice.list.map((a, i) => `
+          <div class="advice-item">
+            <div class="advice-num">${i + 1}</div>
+            <div class="advice-text">${escapeHtml(a)}</div>
+          </div>
+        `).join('')}
+      </div>
+      ${expertHTML}
+    </section>
+
+    <section class="result-section" style="animation-delay:1.0s">
+      <div class="res-label">SERIES</div>
+      <div class="res-title">💜 恋愛・関係性シリーズ 全6本</div>
+      <div class="series-intro">他の関係性も、数字で見てみませんか。</div>
+      <div class="series-list">
+        <a class="series-item" href="../partner_uwaki_score/" target="_self">
+          <span class="price price-free">無料</span>🔍 浮気確率スコア診断
+          <small>相手を信じきれない夜に</small>
+        </a>
+        <a class="series-item" href="../line_ondosa_shindan/" target="_self">
+          <span class="price price-free">無料</span>📱 LINE温度差診断
+          <small>会話の熱量、客観的に測る</small>
+        </a>
+        <a class="series-item" href="../wakareru_yochou_score/" target="_self">
+          <span class="price price-free">無料</span>💔 別れの予兆スコア診断
+          <small>関係が冷えてるかも、と感じたら</small>
+        </a>
+        <a class="series-item" href="../renai_izon_shindan/" target="_self">
+          <span class="price price-free">無料</span>💜 恋愛依存度診断
+          <small>自分が消耗しすぎてないかチェック</small>
+        </a>
+        <a class="series-item" href="../kataomoi_jouju_kakuritsu/" target="_self">
+          <span class="price price-free">無料</span>💎 片思い成就確率診断
+          <small>告白する前に読む数字</small>
+        </a>
+        <a class="series-item" href="../aichaku_style_complete/" target="_self">
+          <span class="price price-paid">¥500</span>🌸 愛着スタイル完全診断
+          <small>恋愛パターンの根本原因まで分かる</small>
+        </a>
+      </div>
+      <div class="series-upsell">
+        <b>愛着スタイル完全診断（¥500）</b>では、なぜ同じパターンの恋愛を繰り返すのか、根本原因まで分かります。
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:1.2s">
+      <div class="res-label">DISCLAIMER</div>
+      <div class="res-title">💜 免責事項</div>
+      <div class="disclaimer">
+        <b>このツールは、心理学・行動研究の知見を参考にした目安です。</b>回復の速さには個人差があり、他の可能性もあります。数字は参考値であり、あなたの感情を決定づけるものではありません。日常生活に支障が出るほど辛い場合は、カウンセラー・臨床心理士・公認心理師・医療機関への相談をお勧めします。
+      </div>
+      <button class="restart-btn" onclick="restart()">↺ もう一度診断する</button>
+    </section>
+  `;
+
+  const result = document.getElementById('result');
+  result.innerHTML = html;
+  result.hidden = false;
+  document.getElementById('step-3').hidden = true;
+  document.querySelectorAll('#progress .prog-seg').forEach(s => s.classList.add('active'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // === ANIMATIONS ===
+  requestAnimationFrame(() => {
+    animateNumber('scoreNum', 0, r.totalDays, 2000);
+    animateNumber('dayNum', 0, daysPassed, 1800);
+    animateNumber('ringPct', 0, pctRecovered, 1500, '<span class="small">%</span>');
+    setTimeout(() => {
+      document.getElementById('ringFill').style.strokeDashoffset = ringOffset;
+    }, 200);
+    setTimeout(() => {
+      const tlBar = document.getElementById('tlBar');
+      const marker = document.getElementById('tlMarker');
+      const clampedPct = Math.min(98, Math.max(2, pctRecovered));
+      marker.style.left = clampedPct + '%';
+    }, 800);
+  });
+}
+
+function animateNumber(elId, from, to, duration, suffix = '') {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const v = Math.round(from + (to - from) * eased);
+    el.innerHTML = v + suffix;
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ============================================================
+   RESTART
+============================================================ */
+function restart() {
+  state.date = null;
+  state.duration = null;
+  state.reason = null;
+  state.factorA = [null, null, null, null, null];
+  state.factorB = null;
+  state.factorC = [null, null, null, null, null];
+  state.factorD = null;
+  state.factorE = [null, null, null, null];
+  state.s1 = 50; state.s2 = 50; state.s3 = 50;
+
+  document.getElementById('result').hidden = true;
+  document.getElementById('result').innerHTML = '';
+
+  // Reset inputs
+  document.getElementById('dateInput').value = '';
+  document.getElementById('datePassed').classList.remove('show');
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.tri-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.tri-q, .bi-q').forEach(b => b.classList.remove('answered'));
+  [1, 2, 3].forEach(n => {
+    document.getElementById('slider-' + n).value = 50;
+    document.getElementById('vdisp-' + n).textContent = 50;
+    document.getElementById('vbar-' + n).style.width = '50%';
+  });
+  switchStep(1);
+}
+
+/* ============================================================
+   UTILITIES
+============================================================ */
+function daysSince(dateStr) {
+  if (!dateStr) return 0;
+  const past = new Date(dateStr + 'T00:00:00');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.floor((today - past) / (1000 * 60 * 60 * 24));
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+</script>
+</body>
+</html>
